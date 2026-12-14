@@ -1,4 +1,7 @@
 import QtQuick
+import Quickshell
+import Quickshell.Wayland
+import Quickshell.Widgets
 import qs.Common
 import qs.Services
 import qs.DCommon.Widgets
@@ -21,6 +24,19 @@ Rectangle {
     property var physSize: DisplayConfigState.getPhysicalSize(outputData)
     property var logicalSize: DisplayConfigState.getLogicalSize(outputData)
 
+    property var liveScreen: Quickshell.screens.find(s => s.name === outputName) ?? null
+    property bool streaming: isConnected && liveScreen !== null && (Window.window?.visible ?? false)
+
+    property color stateTint: {
+        if (!isValidPosition)
+            return Theme.withAlpha(Theme.error, 0.3);
+        if (isDragging)
+            return Theme.withAlpha(Theme.primary, 0.4);
+        if (dragArea.containsMouse)
+            return Theme.withAlpha(Theme.primary, 0.2);
+        return "transparent";
+    }
+
     x: isDragging ? x : (outputData?.logical?.x ?? 0) * canvasScaleFactor + canvasOffset.x
     y: isDragging ? y : (outputData?.logical?.y ?? 0) * canvasScaleFactor + canvasOffset.y
     width: logicalSize.w * canvasScaleFactor
@@ -28,17 +44,7 @@ Rectangle {
     radius: Theme.cornerRadius
     opacity: isConnected ? 1.0 : 0.5
 
-    color: {
-        if (!isConnected)
-            return SettingsMetrics.controlColor;
-        if (!isValidPosition)
-            return Theme.withAlpha(Theme.error, 0.3);
-        if (isDragging)
-            return Theme.withAlpha(Theme.primary, 0.4);
-        if (dragArea.containsMouse)
-            return Theme.withAlpha(Theme.primary, 0.2);
-        return SettingsMetrics.controlColor;
-    }
+    color: isConnected && stateTint.a > 0 ? stateTint : SettingsMetrics.controlColor
 
     border.color: {
         if (!isConnected)
@@ -66,37 +72,72 @@ Rectangle {
         border.color: Theme.primary
         border.width: Theme.outlineWidthFocused
         opacity: 0.6
+        z: 2
     }
 
-    Column {
-        anchors.centerIn: parent
-        spacing: Theme.spacingXXS
+    ClippingRectangle {
+        anchors.fill: parent
+        anchors.margins: root.border.width
+        radius: Math.max(0, root.radius - root.border.width)
+        color: "transparent"
+        visible: root.streaming
 
-        DIcon {
-            name: root.isConnected ? "desktop_windows" : "desktop_access_disabled"
-            size: Math.min(24, Math.min(root.width * 0.3, root.height * 0.25))
-            color: root.isConnected ? (root.isValidPosition ? Theme.primary : Theme.error) : Theme.surfaceVariantText
-            anchors.horizontalCenter: parent.horizontalCenter
+        ScreencopyView {
+            anchors.fill: parent
+            captureSource: root.streaming ? root.liveScreen : null
+            live: root.streaming
+            paintCursor: false
         }
 
-        StyledText {
-            text: DisplayConfigState.getOutputDisplayName(root.outputData, root.outputName)
-            font.pixelSize: Math.max(10, Math.min(14, root.width * 0.12))
-            font.weight: Theme.fontWeightMedium
-            color: root.isConnected ? Theme.surfaceText : Theme.surfaceVariantText
-            horizontalAlignment: Text.AlignHCenter
-            anchors.horizontalCenter: parent.horizontalCenter
-            wrapMode: Text.NoWrap
-            maximumLineCount: 1
-            elide: Text.ElideMiddle
-            width: Math.min(implicitWidth, root.width - 8)
+        Rectangle {
+            anchors.fill: parent
+            color: root.stateTint
         }
+    }
 
-        StyledText {
-            text: root.isConnected ? (root.physSize.w + "x" + root.physSize.h) : I18n.tr("Disconnected")
-            font.pixelSize: Math.max(8, Math.min(11, root.width * 0.09))
-            color: Theme.surfaceVariantText
-            anchors.horizontalCenter: parent.horizontalCenter
+    Rectangle {
+        anchors.centerIn: root.streaming ? undefined : parent
+        anchors.left: root.streaming ? parent.left : undefined
+        anchors.bottom: root.streaming ? parent.bottom : undefined
+        anchors.margins: root.border.width
+        width: label.width + (root.streaming ? 2 * Theme.spacingS : 0)
+        height: label.height + (root.streaming ? 2 * Theme.spacingXS : 0)
+        topRightRadius: root.radius
+        bottomLeftRadius: Math.max(0, root.radius - root.border.width)
+        color: root.streaming ? SettingsMetrics.controlColor : "transparent"
+
+        Column {
+            id: label
+            anchors.centerIn: parent
+            spacing: Theme.spacingXXS
+
+            DIcon {
+                visible: !root.streaming
+                name: root.isConnected ? "desktop_windows" : "desktop_access_disabled"
+                size: Math.min(24, Math.min(root.width * 0.3, root.height * 0.25))
+                color: root.isConnected ? (root.isValidPosition ? Theme.primary : Theme.error) : Theme.surfaceVariantText
+                anchors.horizontalCenter: parent.horizontalCenter
+            }
+
+            StyledText {
+                text: DisplayConfigState.getOutputDisplayName(root.outputData, root.outputName)
+                font.pixelSize: Math.max(10, Math.min(14, root.width * 0.12))
+                font.weight: Theme.fontWeightMedium
+                color: root.isConnected ? Theme.surfaceText : Theme.surfaceVariantText
+                horizontalAlignment: Text.AlignHCenter
+                anchors.horizontalCenter: parent.horizontalCenter
+                wrapMode: Text.NoWrap
+                maximumLineCount: 1
+                elide: Text.ElideMiddle
+                width: Math.min(implicitWidth, root.width - 8)
+            }
+
+            StyledText {
+                text: root.isConnected ? (root.physSize.w + "x" + root.physSize.h) : I18n.tr("Disconnected")
+                font.pixelSize: Math.max(8, Math.min(11, root.width * 0.09))
+                color: Theme.surfaceVariantText
+                anchors.horizontalCenter: parent.horizontalCenter
+            }
         }
     }
 
