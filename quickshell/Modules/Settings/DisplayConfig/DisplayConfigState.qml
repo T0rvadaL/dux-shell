@@ -1810,8 +1810,8 @@ Singleton {
         return OutputModel.checkOverlap(canvasLayout(), testName, testX, testY, testW, testH);
     }
 
-    function snapToEdges(testName, posX, posY, testW, testH) {
-        const snapped = OutputModel.snapToEdges(canvasLayout(), testName, posX, posY, testW, testH);
+    function snapToEdges(testName, posX, posY, testW, testH, lineUp) {
+        const snapped = OutputModel.snapToEdges(canvasLayout(), testName, posX, posY, testW, testH, lineUp);
         return Qt.point(snapped.x, snapped.y);
     }
 

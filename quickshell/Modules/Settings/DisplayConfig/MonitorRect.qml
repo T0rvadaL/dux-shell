@@ -62,7 +62,7 @@ Rectangle {
 
     Rectangle {
         id: snapPreview
-        visible: root.isDragging && root.isValidPosition && SettingsData.displaySnapToEdge
+        visible: root.isDragging && root.isValidPosition
         x: root.snappedLogical.x * root.canvasScaleFactor + root.canvasOffset.x - root.x
         y: root.snappedLogical.y * root.canvasScaleFactor + root.canvasOffset.y - root.y
         width: parent.width
@@ -158,19 +158,13 @@ Rectangle {
             root.originalLogical = Qt.point(root.outputData?.logical?.x ?? 0, root.outputData?.logical?.y ?? 0);
             root.snappedLogical = root.originalLogical;
             root.isValidPosition = true;
+            root.forceActiveFocus();
         }
 
         onPositionChanged: mouse => {
             if (!root.isDragging || !root.isConnected)
                 return;
-            let posX = Math.round((root.x - root.canvasOffset.x) / root.canvasScaleFactor);
-            let posY = Math.round((root.y - root.canvasOffset.y) / root.canvasScaleFactor);
-
-            const size = DisplayConfigState.getLogicalSize(root.outputData);
-
-            const snapped = SettingsData.displaySnapToEdge ? DisplayConfigState.snapToEdges(root.outputName, posX, posY, size.w, size.h) : Qt.point(posX, posY);
-            root.snappedLogical = snapped;
-            root.isValidPosition = SettingsData.displaySnapToEdge ? !DisplayConfigState.checkOverlap(root.outputName, snapped.x, snapped.y, size.w, size.h) : true;
+            root.updateSnap(!(mouse.modifiers & Qt.ControlModifier));
         }
 
         onReleased: {
@@ -182,7 +176,7 @@ Rectangle {
             const finalX = root.snappedLogical.x;
             const finalY = root.snappedLogical.y;
 
-            if (SettingsData.displaySnapToEdge && DisplayConfigState.checkOverlap(root.outputName, finalX, finalY, size.w, size.h)) {
+            if (DisplayConfigState.checkOverlap(root.outputName, finalX, finalY, size.w, size.h)) {
                 root.isValidPosition = true;
                 return;
             }
@@ -197,6 +191,26 @@ Rectangle {
                 "y": finalY
             });
         }
+    }
+
+    function updateSnap(lineUp) {
+        let posX = Math.round((root.x - root.canvasOffset.x) / root.canvasScaleFactor);
+        let posY = Math.round((root.y - root.canvasOffset.y) / root.canvasScaleFactor);
+
+        const size = DisplayConfigState.getLogicalSize(root.outputData);
+
+        const snapped = DisplayConfigState.snapToEdges(root.outputName, posX, posY, size.w, size.h, lineUp);
+        root.snappedLogical = snapped;
+        root.isValidPosition = !DisplayConfigState.checkOverlap(root.outputName, snapped.x, snapped.y, size.w, size.h);
+    }
+
+    Keys.onPressed: event => {
+        if (event.key === Qt.Key_Control && root.isDragging)
+            root.updateSnap(false);
+    }
+    Keys.onReleased: event => {
+        if (event.key === Qt.Key_Control && root.isDragging)
+            root.updateSnap(true);
     }
 
     Drag.active: dragArea.drag.active && root.isConnected

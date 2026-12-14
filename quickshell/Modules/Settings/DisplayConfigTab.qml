@@ -313,7 +313,7 @@ Item {
 
             SettingsToggleRow {
                 settingKey: "displaySnapToEdge"
-                visible: monitorCanvas.filteredOutputs.length > 1
+                visible: false
                 text: I18n.tr("Snap", "verb, toggle to snap monitors to edges when arranging")
                 description: I18n.tr("Dragged displays line up with neighboring edges without overlapping", "display arrangement snap toggle description")
                 checked: SettingsData.displaySnapToEdge

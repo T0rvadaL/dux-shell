@@ -254,13 +254,14 @@ test("canvas: overlap ignores disabled outputs, snapping to neighbour edges, adj
     assert.equal(model.checkOverlap(layout, "HDMI-A-1", 0, 0, 100, 100), true);
     assert.equal(model.checkOverlap(layout, "DP-1", 0, 0, 10, 10), false);
     assert.equal(model.checkOverlap({ outputs: live, disabled: {}, compositor: "hyprland" }, "DP-1", 0, 0, 10, 10), true);
-    assert.deepEqual([[2570, 30], [3000, 3000], [2400, 100], [1000, 1500], [-900, 1300]].map(([x, y]) => model.snapToEdges(layout, "eDP-1", x, y, 923, 1476)), [{ x: 2560, y: 0 }, { x: 3000, y: 3000 }, { x: 2560, y: 0 }, { x: 1000, y: 1440 }, { x: -923, y: 1440 }]);
+    assert.deepEqual([[2570, 30], [3000, 3000], [2400, 100], [1000, 1500], [-900, 1300]].map(([x, y]) => model.snapToEdges(layout, "eDP-1", x, y, 923, 1476, true)), [{ x: 2560, y: 0 }, { x: 2559, y: 1440 }, { x: 2560, y: 0 }, { x: 1000, y: 1440 }, { x: -923, y: 1439 }]);
+    assert.deepEqual([[2570, 30], [3000, 3000], [2400, 100], [-900, 1300]].map(([x, y]) => model.snapToEdges(layout, "eDP-1", x, y, 923, 1476, false)), [{ x: 2560, y: 30 }, { x: 2559, y: 1440 }, { x: 2560, y: 100 }, { x: -923, y: 1300 }]);
     const issue3875 = { compositor: "niri", disabled: {}, outputs: {
         "DP-1": { modes: [{ width: 3440, height: 1440 }], current_mode: 0, logical: { x: 0, y: 0, scale: 1 } },
         "eDP-1": { modes: [{ width: 2560, height: 1600 }], current_mode: 0, logical: { x: 3440, y: 526, scale: 1.75 } },
         "DP-2": { modes: [{ width: 5120, height: 1440 }], current_mode: 0, logical: { x: 10022, y: 0, scale: 1 } }
     } };
-    assert.deepEqual(model.snapToEdges(issue3875, "DP-2", 4890, -5, 5120, 1440), { x: 4903, y: 0 });
+    assert.deepEqual(model.snapToEdges(issue3875, "DP-2", 4890, -5, 5120, 1440, true), { x: 4903, y: 0 });
     assert.deepEqual(model.recalculateAdjacentPositions(live, {}, "DP-1", 2, "niri"), [{ name: "eDP-1", x: 1920, y: 0 }]);
     assert.deepEqual(model.recalculateAdjacentPositions(live, { "eDP-1": { position: { x: 2563, y: 5 } } }, "eDP-1", 1, "niri"), [{ name: "eDP-1", x: 2560, y: 5 }]);
     assert.deepEqual(model.recalculateAdjacentPositions(live, {}, "HDMI-A-1", 1, "niri"), []);

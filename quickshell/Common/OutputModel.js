@@ -1058,14 +1058,14 @@ function nearestSnap(snaps, value, dist) {
     };
 }
 
-function snapToEdges(layout, testName, posX, posY, testW, testH) {
+function snapToEdges(layout, testName, posX, posY, testW, testH, lineUp) {
     const snapThreshold = 200;
     let snappedX = posX;
     let snappedY = posY;
     let bestXDist = snapThreshold;
     let bestYDist = snapThreshold;
 
-    for (const name of neighborNames(layout, testName)) {
+    for (const name of lineUp ? neighborNames(layout, testName) : []) {
         const output = layout.outputs[name];
         const size = logicalSize(output, layout.compositor);
         const x = nearestSnap(axisSnaps(output.logical.x, size.w, posX, testW), snappedX, bestXDist);
@@ -1076,25 +1076,48 @@ function snapToEdges(layout, testName, posX, posY, testW, testH) {
         bestYDist = y.dist;
     }
 
-    if (!checkOverlap(layout, testName, snappedX, snappedY, testW, testH))
-        return {
-            "x": snappedX,
-            "y": snappedY
-        };
-    if (!checkOverlap(layout, testName, snappedX, posY, testW, testH))
-        return {
-            "x": snappedX,
-            "y": posY
-        };
-    if (!checkOverlap(layout, testName, posX, snappedY, testW, testH))
-        return {
-            "x": posX,
-            "y": snappedY
-        };
-    return {
+    const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+    let best = {
         "x": posX,
         "y": posY
     };
+    let bestDist = Infinity;
+
+    for (const name of neighborNames(layout, testName)) {
+        const output = layout.outputs[name];
+        const x = output.logical.x;
+        const y = output.logical.y;
+        const size = logicalSize(output, layout.compositor);
+        const alongX = clamp(snappedX, x - testW + 1, x + size.w - 1);
+        const alongY = clamp(snappedY, y - testH + 1, y + size.h - 1);
+        const touching = [
+            {
+                "x": x - testW,
+                "y": alongY
+            },
+            {
+                "x": x + size.w,
+                "y": alongY
+            },
+            {
+                "x": alongX,
+                "y": y - testH
+            },
+            {
+                "x": alongX,
+                "y": y + size.h
+            }
+        ];
+        for (const spot of touching) {
+            const dist = Math.hypot(spot.x - posX, spot.y - posY);
+            if (dist < bestDist && !checkOverlap(layout, testName, spot.x, spot.y, testW, testH)) {
+                best = spot;
+                bestDist = dist;
+            }
+        }
+    }
+
+    return best;
 }
 
 function recalculateAdjacentPositions(outputs, pendingChanges, changedOutput, newScale, compositor) {
