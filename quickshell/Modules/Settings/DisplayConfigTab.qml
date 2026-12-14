@@ -96,7 +96,7 @@ Item {
         }
 
         SettingsDeferred {
-            when: DisplayConfigState.hasOutputBackend
+            when: false
 
             SettingsCard {
                 width: parent.width
