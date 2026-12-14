@@ -120,7 +120,7 @@ Rectangle {
             }
 
             StyledText {
-                text: DisplayConfigState.getOutputDisplayName(root.outputData, root.outputName)
+                text: root.outputData?.model || root.outputName
                 font.pixelSize: Math.max(10, Math.min(14, root.width * 0.12))
                 font.weight: Theme.fontWeightMedium
                 color: root.isConnected ? Theme.surfaceText : Theme.surfaceVariantText

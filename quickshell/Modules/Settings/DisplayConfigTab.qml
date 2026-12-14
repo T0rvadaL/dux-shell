@@ -324,7 +324,7 @@ Item {
                 id: displayFormatGroup
                 settingKey: "displayNameMode"
                 resetKeys: []
-                visible: !CompositorService.isMango
+                visible: false
                 text: I18n.tr("Name format")
                 model: [I18n.tr("Name"), I18n.tr("Model")]
                 currentIndex: SettingsData.displayNameMode === "model" ? 1 : 0
@@ -375,10 +375,24 @@ Item {
             model: {
                 if (!DisplayConfigState.hasOutputBackend)
                     return [];
-                const keys = Object.keys(DisplayConfigState.allOutputs || {});
-                if (SettingsData.displayShowDisconnected)
-                    return keys;
-                return keys.filter(k => DisplayConfigState.allOutputs[k]?.connected);
+                const all = DisplayConfigState.allOutputs || {};
+                const keys = Object.keys(all).filter(k => SettingsData.displayShowDisconnected || all[k]?.connected);
+                const placed = keys.filter(k => all[k]?.logical).map(k => ({
+                            "name": k,
+                            "x": all[k].logical.x ?? 0,
+                            "y": all[k].logical.y ?? 0,
+                            "h": DisplayConfigState.getLogicalSize(all[k]).h
+                        })).sort((a, b) => a.y - b.y);
+                const rows = [];
+                for (const output of placed) {
+                    const row = rows[rows.length - 1];
+                    if (row && output.y < row[0].y + row[0].h)
+                        row.push(output);
+                    else
+                        rows.push([output]);
+                }
+                const ordered = [].concat(...rows.map(row => row.sort((a, b) => a.x - b.x).map(o => o.name)));
+                return ordered.concat(keys.filter(k => !ordered.includes(k)));
             }
 
             delegate: SettingsDeferred {

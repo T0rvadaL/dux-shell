@@ -102,6 +102,7 @@ function modelProfileKey(output, compositor) {
     switch (compositor) {
     case "niri":
         return niriModelName(output);
+    case "umbriel":
     case "hyprland":
         return [output.make, output.model, output.serial].filter(p => p).join(" ");
     default:
