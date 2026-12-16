@@ -10,6 +10,8 @@ import qs.Services
 import qs.Modules.Settings.Widgets
 import "../../../Common/ConfigIncludeResolve.js" as ConfigIncludeResolve
 import "../../../Common/OutputModel.js" as OutputModel
+import "../../../Common/MonitorGeometry.js" as MonitorGeometry
+import "../../../Common/OutputSets.js" as OutputSets
 
 Singleton {
     id: root
@@ -35,18 +37,23 @@ Singleton {
     property var pendingChanges: ({})
     property var pendingNiriChanges: ({})
     property var pendingHyprlandChanges: ({})
+    property var pendingGaps: null
+    readonly property var savedEntry: OutputSets.findEntry(monitorsCache, activeOutputSet)?.entry ?? null
+    readonly property var gapsMm: pendingGaps?.linked ?? savedEntry?.gapsMm ?? {}
+    readonly property var unlinkedGapsMm: pendingGaps?.unlinked ?? savedEntry?.unlinkedGapsMm ?? {}
     property var originalNiriSettings: null
     property var originalHyprlandSettings: null
     property var originalOutputs: null
     property string originalDisplayNameMode: ""
     property bool formatChanged: originalDisplayNameMode !== "" && originalDisplayNameMode !== SettingsData.displayNameMode
-    property bool hasPendingChanges: Object.keys(pendingChanges).length > 0 || Object.keys(pendingNiriChanges).length > 0 || Object.keys(pendingHyprlandChanges).length > 0 || formatChanged
+    property bool hasPendingChanges: Object.keys(pendingChanges).length > 0 || Object.keys(pendingNiriChanges).length > 0 || Object.keys(pendingHyprlandChanges).length > 0 || pendingGaps !== null || formatChanged
 
     property bool validatingConfig: false
     property var _cancelOutputWrite: null
     property string validationError: ""
 
     property var currentOutputSet: []
+    property var activeOutputSet: []
     property string matchedProfile: ""
     property bool profilesLoading: false
     property var validatedProfiles: ({})
@@ -336,11 +343,11 @@ Singleton {
                 const outputId = getOutputIdentifier(od, rawName);
                 newOutputConfigs[outputId] = existingOutputs[outputId] || extractOutputNeutralConfig(rawName, od, niriSettings, hyprlandSettings);
             }
-            data.configurations[match.index] = {
+            data.configurations[match.index] = withGaps({
                 "id": profileId,
                 "name": profileName,
                 "outputs": newOutputConfigs
-            };
+            }, match.entry);
             writeMonitorsJson(data, success => {
                 if (!success)
                     return;
@@ -671,7 +678,7 @@ Singleton {
         }
 
         readMonitorsJson(data => {
-            const match = findConfigEntryByFingerprint(data, currentOutputSet, false);
+            const match = OutputSets.findEntry(data, activeOutputSet);
             if (match) {
                 if (configEntryMatchesLiveLayout(match.entry)) {
                     SessionData.setActiveDisplayProfile(CompositorService.compositor, match.entry.id);
@@ -681,8 +688,8 @@ Singleton {
                 return;
             }
 
-            const outputConfigs = buildCurrentOutputConfigs();
-            const id = generateAutoProfileId(currentOutputSet);
+            const outputConfigs = closeHoles(buildCurrentOutputConfigs());
+            const id = generateAutoProfileId(activeOutputSet);
             const entry = {
                 "id": id,
                 "name": "",
@@ -691,7 +698,7 @@ Singleton {
             ensureEnabledOutput(entry);
             const existingIdx = data.configurations.findIndex(c => c.id === id);
             if (existingIdx >= 0)
-                data.configurations[existingIdx] = entry;
+                data.configurations[existingIdx] = withGaps(entry, data.configurations[existingIdx]);
             else
                 data.configurations.push(entry);
             writeMonitorsJson(data, success => {
@@ -710,6 +717,30 @@ Singleton {
                     applyConfigEntry(match.entry, id, "", false);
             });
         });
+    }
+
+    function closeHoles(outputConfigs) {
+        const monitors = [];
+        for (const name in outputs) {
+            const id = getOutputIdentifier(outputs[name], name);
+            const cfg = outputConfigs[id];
+            if (!cfg?.position || cfg.disabled)
+                continue;
+            const size = getLogicalSize(outputs[name]);
+            monitors.push({
+                "name": id,
+                "x": cfg.position.x,
+                "y": cfg.position.y,
+                "w": size.w,
+                "h": size.h
+            });
+        }
+        for (const m of OutputSets.closeHoles(monitors))
+            outputConfigs[m.name].position = {
+                "x": m.x,
+                "y": m.y
+            };
+        return outputConfigs;
     }
 
     function buildCurrentOutputConfigs() {
@@ -786,8 +817,14 @@ Singleton {
     onOutputsChanged: {
         allOutputs = buildAllOutputsMap();
         const newOutputSet = buildCurrentOutputSet();
-        if (JSON.stringify(newOutputSet) === JSON.stringify(currentOutputSet))
+        const newActiveSet = OutputSets.liveSet(outputs, SettingsData.displayNameMode, CompositorService.compositor);
+        const activeChanged = JSON.stringify(newActiveSet) !== JSON.stringify(activeOutputSet);
+        activeOutputSet = newActiveSet;
+        if (JSON.stringify(newOutputSet) === JSON.stringify(currentOutputSet)) {
+            if (activeChanged)
+                autoSelectDebounceTimer.restart();
             return;
+        }
         // Physical output set changed — pending tweaks belong to the previous setup
         if (hasPendingChanges)
             clearPendingChanges();
@@ -1219,8 +1256,11 @@ Singleton {
 
         for (const outputName in outputs) {
             const entry = JSON.parse(JSON.stringify(outputs[outputName]));
-            if (entry.enabled === false)
+            if (entry.enabled === false) {
                 overlaySavedDisabledOutput(entry, outputName);
+                if (OutputModel.usesEnabledFlag(CompositorService.compositor))
+                    entry.current_mode = -1;
+            }
             result[outputName] = entry;
         }
 
@@ -1467,6 +1507,7 @@ Singleton {
         pendingChanges = {};
         pendingNiriChanges = {};
         pendingHyprlandChanges = {};
+        pendingGaps = null;
         originalOutputs = null;
         originalNiriSettings = null;
         originalHyprlandSettings = null;
@@ -1549,6 +1590,17 @@ Singleton {
                 changeDescriptions.push(outputId + ": " + "VRR" + " → " + hyprlandVrrLabel(changes.vrr));
             if (changes.sdrEotf !== undefined)
                 changeDescriptions.push(outputId + ": " + I18n.tr("SDR transfer function") + " → " + (changes.sdrEotf || I18n.tr("Default")));
+        }
+
+        const savedGaps = savedEntry?.gapsMm ?? {};
+        for (const pair of pendingGaps ? Object.keys(Object.assign({}, savedGaps, gapsMm)) : []) {
+            const label = pair.replace("+", " ↔ ") + ": ";
+            if (!(pair in gapsMm))
+                changeDescriptions.push(label + I18n.tr("Wallpaper unlinked"));
+            else if (!(pair in savedGaps))
+                changeDescriptions.push(label + I18n.tr("Wallpaper linked, gap %1 mm").arg(gapsMm[pair]));
+            else if (gapsMm[pair] !== savedGaps[pair])
+                changeDescriptions.push(label + I18n.tr("Gap") + " → " + gapsMm[pair] + " mm");
         }
 
         if (CompositorService.isNiri) {
@@ -1702,28 +1754,41 @@ Singleton {
 
     function confirmChanges(profileId) {
         const outputConfigs = buildCurrentOutputConfigs();
+        const gaps = pendingGaps;
         lastAppliedEntry = {
             outputs: outputConfigs
         };
 
         readMonitorsJson(data => {
-            const match = profileId ? findConfigEntryById(data, profileId) : findConfigEntryByFingerprint(data, currentOutputSet, true);
-            if (!match)
-                return;
-            data.configurations[match.index] = {
-                "id": match.entry.id,
-                "name": match.entry.name || "",
+            const set = OutputSets.entrySet({
                 "outputs": outputConfigs
-            };
+            });
+            const active = profileId ? findConfigEntryById(data, profileId) : null;
+            const match = active && OutputSets.entrySet(active.entry).join("+") === set.join("+") ? active : OutputSets.findEntry(data, set);
+            const entry = withGaps({
+                "id": match?.entry.id ?? generateAutoProfileId(set),
+                "name": match?.entry.name || "",
+                "outputs": outputConfigs
+            }, gaps ? {
+                "gapsMm": gaps.linked,
+                "unlinkedGapsMm": gaps.unlinked
+            } : match?.entry);
+            if (match)
+                data.configurations[match.index] = entry;
+            else
+                data.configurations.push(entry);
             writeMonitorsJson(data, success => {
-                if (!success || !profileId)
+                if (!success)
                     return;
                 const updated = JSON.parse(JSON.stringify(validatedProfiles));
-                if (updated[profileId]) {
-                    updated[profileId].outputs = outputConfigs;
-                    validatedProfiles = updated;
-                    publishActiveProfileModes();
-                }
+                updated[entry.id] = {
+                    id: entry.id,
+                    name: entry.name,
+                    outputs: outputConfigs
+                };
+                validatedProfiles = updated;
+                SessionData.setActiveDisplayProfile(CompositorService.compositor, entry.id);
+                publishActiveProfileModes();
             });
         });
 
@@ -1775,6 +1840,105 @@ Singleton {
         return OutputModel.outputBounds(allOutputs, CompositorService.compositor);
     }
 
+    function alignmentMonitor(name) {
+        const od = allOutputs[name];
+        const position = getPendingValue(name, "position") ?? od.logical;
+        const size = getLogicalSize(od);
+        const px = getPhysicalSize(od);
+        const head = WlrOutputService.getOutput(name);
+        let mmW = head?.physicalWidth ?? 0, mmH = head?.physicalHeight ?? 0;
+        if (OutputModel.isRotated(od.logical.transform))
+            [mmW, mmH] = [mmH, mmW];
+        mmW = mmH ? mmW : 0;
+        return {
+            "name": name,
+            "id": getOutputIdentifier(od, name),
+            "x": position.x ?? 0,
+            "y": position.y ?? 0,
+            "w": size.w,
+            "h": size.h,
+            "pxW": px.w,
+            "pxH": px.h,
+            "mmW": mmW,
+            "mmH": mmW * px.h / px.w
+        };
+    }
+
+    function linkSpots() {
+        const monitors = Object.keys(allOutputs).filter(name => {
+            const od = allOutputs[name];
+            return od?.connected && !isOutputDisabled(name) && od.logical;
+        }).map(alignmentMonitor);
+        const spots = [];
+        for (const a of monitors) {
+            for (const b of monitors) {
+                if (a.x >= b.x || !MonitorGeometry.sideBySide(a, b))
+                    continue;
+                spots.push({
+                    "left": a.name,
+                    "right": b.name,
+                    "key": MonitorGeometry.pairKey(a, b),
+                    "x": b.x,
+                    "y": (Math.max(a.y, b.y) + Math.min(a.y + a.h, b.y + b.h)) / 2,
+                    "top": Math.max(a.y, b.y),
+                    "bottom": Math.min(a.y + a.h, b.y + b.h)
+                });
+            }
+        }
+        return spots;
+    }
+
+    function alignment(leftName, rightName) {
+        return MonitorGeometry.alignment(alignmentMonitor(leftName), alignmentMonitor(rightName));
+    }
+
+    function withGaps(entry, from) {
+        return Object.assign(entry, {
+            "gapsMm": from?.gapsMm,
+            "unlinkedGapsMm": from?.unlinkedGapsMm
+        });
+    }
+
+    function sameGaps(a, b) {
+        return Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => a[k] === b[k]);
+    }
+
+    function setGap(key, gap) {
+        const next = Object.assign({}, gapsMm);
+        const unlinked = Object.assign({}, unlinkedGapsMm);
+        if (gap === null) {
+            if (key in next)
+                unlinked[key] = next[key];
+            delete next[key];
+        } else {
+            next[key] = gap;
+            delete unlinked[key];
+        }
+        const same = sameGaps(next, savedEntry?.gapsMm ?? {}) && sameGaps(unlinked, savedEntry?.unlinkedGapsMm ?? {});
+        pendingGaps = same ? null : {
+            "linked": next,
+            "unlinked": unlinked
+        };
+    }
+
+    function applyAlignment(alignment, lower, gap) {
+        const right = Object.assign({}, alignment.right, {
+            "y": MonitorGeometry.aligned(alignment, lower)
+        });
+        if (checkOverlap(right.name, right.x, right.y, right.w, right.h))
+            return false;
+        if (right.y !== alignment.right.y) {
+            initOriginalOutputs();
+            backendUpdateOutputPosition(right.name, right.x, right.y);
+            setPendingChange(right.name, "position", {
+                "x": right.x,
+                "y": right.y
+            });
+        }
+        setGap(alignment.key, gap);
+        return true;
+    }
+
     function getPhysicalSize(output) {
         return OutputModel.physicalSize(output);
     }
@@ -1790,7 +1954,7 @@ Singleton {
             return getHyprlandSetting(outputs[outputName], outputName, "disabled", false);
         if (CompositorService.isNiri)
             return getNiriSetting(outputs[outputName], outputName, "disabled", false) || isNiriOutputLeased(outputs[outputName], outputName);
-        return false;
+        return outputs[outputName].enabled === false;
     }
 
     function canvasLayout() {

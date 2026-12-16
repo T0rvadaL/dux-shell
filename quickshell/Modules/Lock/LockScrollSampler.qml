@@ -73,7 +73,8 @@ Item {
                 asynchronous: true
                 cache: false
                 source: parent.url
-                sourceSize: Qt.size(LockPlacementService.sampleSize * 8, LockPlacementService.sampleSize * 8)
+                sourceSize: WallpaperScheduleService.sourceSize(root.screenName, source, Qt.size(LockPlacementService.sampleSize * 8, LockPlacementService.sampleSize * 8))
+                sourceClipRect: WallpaperScheduleService.sourceClipRect(root.screenName, source, Qt.size(LockPlacementService.sampleSize * 8, LockPlacementService.sampleSize * 8))
 
                 onStatusChanged: {
                     if (status === Image.Error) {

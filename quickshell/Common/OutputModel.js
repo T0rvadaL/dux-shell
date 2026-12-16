@@ -722,8 +722,13 @@ function outputNeutralConfig(outputName, outputData, niriSettings, hyprlandSetti
         }
         return cfg;
     default:
+        cfg.disabled = outputData.enabled === false;
         return cfg;
     }
+}
+
+function usesEnabledFlag(compositor) {
+    return compositor !== "niri" && compositor !== "hyprland";
 }
 
 function profileKeyMatchesOutput(outputId, output, name, displayNameMode, compositor) {
@@ -771,7 +776,7 @@ function outputsDataFromConfigEntry(configEntry, outputs, displayNameMode, compo
             "model": liveOutput?.model || "",
             "serial": liveOutput?.serial || "",
             "modes": liveModes,
-            "current_mode": currentMode,
+            "current_mode": cfg.disabled && usesEnabledFlag(compositor) ? -1 : currentMode,
             "vrr_supported": liveOutput?.vrr_supported ?? false,
             "vrr_enabled": cfg.vrr ?? false,
             "logical": {

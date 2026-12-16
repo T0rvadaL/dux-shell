@@ -2113,6 +2113,12 @@ var LOCAL_SPEC = {
     },
     nightModeExcludedApps: {
         def: []
+    },
+    wallpaperSchedule: {
+        def: []
+    },
+    wallpaperScheduleFolder: {
+        def: "~/Pictures/Wallpapers"
     }
 };
 

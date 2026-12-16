@@ -20,6 +20,7 @@ Rectangle {
     property point originalLogical: Qt.point(0, 0)
     property point snappedLogical: Qt.point(0, 0)
     property bool isValidPosition: true
+    property Item focusBeforeDrag: null
 
     property var physSize: DisplayConfigState.getPhysicalSize(outputData)
     property var logicalSize: DisplayConfigState.getLogicalSize(outputData)
@@ -96,48 +97,52 @@ Rectangle {
     }
 
     Rectangle {
+        visible: root.streaming
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        anchors.margins: root.border.width
+        width: label.width + 2 * Theme.spacingS
+        height: label.height + 2 * Theme.spacingXS
+        topRightRadius: root.radius
+        bottomLeftRadius: Math.max(0, root.radius - root.border.width)
+        color: SettingsMetrics.controlColor
+    }
+
+    Column {
+        id: label
         anchors.centerIn: root.streaming ? undefined : parent
         anchors.left: root.streaming ? parent.left : undefined
         anchors.bottom: root.streaming ? parent.bottom : undefined
-        anchors.margins: root.border.width
-        width: label.width + (root.streaming ? 2 * Theme.spacingS : 0)
-        height: label.height + (root.streaming ? 2 * Theme.spacingXS : 0)
-        topRightRadius: root.radius
-        bottomLeftRadius: Math.max(0, root.radius - root.border.width)
-        color: root.streaming ? SettingsMetrics.controlColor : "transparent"
+        anchors.leftMargin: root.border.width + Theme.spacingS
+        anchors.bottomMargin: root.border.width + Theme.spacingXS
+        spacing: Theme.spacingXXS
 
-        Column {
-            id: label
-            anchors.centerIn: parent
-            spacing: Theme.spacingXXS
+        DIcon {
+            visible: !root.streaming
+            name: root.isConnected ? "desktop_windows" : "desktop_access_disabled"
+            size: Math.min(24, Math.min(root.width * 0.3, root.height * 0.25))
+            color: root.isConnected ? (root.isValidPosition ? Theme.primary : Theme.error) : Theme.surfaceVariantText
+            anchors.horizontalCenter: parent.horizontalCenter
+        }
 
-            DIcon {
-                visible: !root.streaming
-                name: root.isConnected ? "desktop_windows" : "desktop_access_disabled"
-                size: Math.min(24, Math.min(root.width * 0.3, root.height * 0.25))
-                color: root.isConnected ? (root.isValidPosition ? Theme.primary : Theme.error) : Theme.surfaceVariantText
-                anchors.horizontalCenter: parent.horizontalCenter
-            }
+        StyledText {
+            text: root.outputData?.model || root.outputName
+            font.pixelSize: Math.max(10, Math.min(14, root.width * 0.12))
+            font.weight: Theme.fontWeightMedium
+            color: root.isConnected ? Theme.surfaceText : Theme.surfaceVariantText
+            horizontalAlignment: Text.AlignHCenter
+            anchors.horizontalCenter: parent.horizontalCenter
+            wrapMode: Text.NoWrap
+            maximumLineCount: 1
+            elide: Text.ElideMiddle
+            width: Math.min(implicitWidth, root.width - 8)
+        }
 
-            StyledText {
-                text: root.outputData?.model || root.outputName
-                font.pixelSize: Math.max(10, Math.min(14, root.width * 0.12))
-                font.weight: Theme.fontWeightMedium
-                color: root.isConnected ? Theme.surfaceText : Theme.surfaceVariantText
-                horizontalAlignment: Text.AlignHCenter
-                anchors.horizontalCenter: parent.horizontalCenter
-                wrapMode: Text.NoWrap
-                maximumLineCount: 1
-                elide: Text.ElideMiddle
-                width: Math.min(implicitWidth, root.width - 8)
-            }
-
-            StyledText {
-                text: root.isConnected ? (root.physSize.w + "x" + root.physSize.h) : I18n.tr("Disconnected")
-                font.pixelSize: Math.max(8, Math.min(11, root.width * 0.09))
-                color: Theme.surfaceVariantText
-                anchors.horizontalCenter: parent.horizontalCenter
-            }
+        StyledText {
+            text: root.isConnected ? (root.physSize.w + "x" + root.physSize.h) : I18n.tr("Disconnected")
+            font.pixelSize: Math.max(8, Math.min(11, root.width * 0.09))
+            color: Theme.surfaceVariantText
+            anchors.horizontalCenter: parent.horizontalCenter
         }
     }
 
@@ -158,6 +163,7 @@ Rectangle {
             root.originalLogical = Qt.point(root.outputData?.logical?.x ?? 0, root.outputData?.logical?.y ?? 0);
             root.snappedLogical = root.originalLogical;
             root.isValidPosition = true;
+            root.focusBeforeDrag = Window.activeFocusItem;
             root.forceActiveFocus();
         }
 
@@ -167,10 +173,17 @@ Rectangle {
             root.updateSnap(!(mouse.modifiers & Qt.ControlModifier));
         }
 
+        onCanceled: {
+            root.isDragging = false;
+            root.isValidPosition = true;
+            root.restoreFocus();
+        }
+
         onReleased: {
             if (!root.isDragging || !root.isConnected)
                 return;
             root.isDragging = false;
+            root.restoreFocus();
 
             const size = DisplayConfigState.getLogicalSize(root.outputData);
             const finalX = root.snappedLogical.x;
@@ -191,6 +204,14 @@ Rectangle {
                 "y": finalY
             });
         }
+    }
+
+    function restoreFocus() {
+        if (root.focusBeforeDrag && root.activeFocus)
+            root.focusBeforeDrag.forceActiveFocus();
+        else if (root.activeFocus)
+            root.focus = false;
+        root.focusBeforeDrag = null;
     }
 
     function updateSnap(lineUp) {

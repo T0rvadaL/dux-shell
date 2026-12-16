@@ -225,6 +225,15 @@ test("neutral config carries the backend settings for the compositor and hoists 
     assert.deepEqual(plain(model.outputNeutralConfig("DP-1", { ...live["DP-1"], mirror: "eDP-1" }, niriSettings, hyprSettings, "system", "hyprland")).hyprland, { bitdepth: 10, mirror: "eDP-1" });
 });
 
+test("on wlroots compositors a saved layout records which monitors are off, and applying it keeps them off", () => {
+    const off = { ...live["DP-1"], enabled: false };
+    assert.deepEqual([off, live["DP-1"]].map(o => model.outputNeutralConfig("DP-1", o, {}, {}, "system", "umbriel").disabled), [true, false]);
+    const entry = { outputs: { "DP-1": { mode: "3840x2160@59.997", disabled: true }, "eDP-1": { mode: null } } };
+    const applied = plain(model.outputsDataFromConfigEntry(entry, live, "system", "umbriel"));
+    assert.deepEqual([applied["DP-1"].current_mode, applied["DP-1"].modes.length > 0], [-1, true]);
+    assert.notEqual(plain(model.outputsDataFromConfigEntry(entry, live, "system", "niri"))["DP-1"].current_mode, -1);
+});
+
 test("filterDisconnectedOnly keeps saved outputs no live head matches, desc: keys resolve only on hyprland, names are trimmed", () => {
     const hyprParsed = plain(model.parseHyprlandOutputs(text("hyprland-monitors.lua")));
     assert.deepEqual(Object.keys(model.filterDisconnectedOnly(hyprParsed, live, "hyprland")), ["DP-2", "DP-3", "it's"]);

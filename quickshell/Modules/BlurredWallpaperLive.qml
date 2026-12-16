@@ -123,8 +123,9 @@ Item {
         retainWhileLoading: true
         smooth: true
         cache: true
-        sourceSize: root.blurTextureSize
-        fillMode: Theme.getFillMode(SessionData.getMonitorWallpaperFillMode(root.screenName))
+        sourceSize: WallpaperScheduleService.sourceSize(root.screenName, source, root.blurTextureSize)
+        sourceClipRect: WallpaperScheduleService.sourceClipRect(root.screenName, source, root.blurTextureSize)
+        fillMode: WallpaperScheduleService.fillMode(root.screenName, source, Theme.getFillMode(SessionData.getMonitorWallpaperFillMode(root.screenName)))
 
         onStatusChanged: {
             if (status === Image.Error) {
@@ -145,8 +146,9 @@ Item {
         retainWhileLoading: true
         smooth: true
         cache: true
-        sourceSize: root.blurTextureSize
-        fillMode: Theme.getFillMode(SessionData.getMonitorWallpaperFillMode(root.screenName))
+        sourceSize: WallpaperScheduleService.sourceSize(root.screenName, source, root.blurTextureSize)
+        sourceClipRect: WallpaperScheduleService.sourceClipRect(root.screenName, source, root.blurTextureSize)
+        fillMode: WallpaperScheduleService.fillMode(root.screenName, source, Theme.getFillMode(SessionData.getMonitorWallpaperFillMode(root.screenName)))
 
         onStatusChanged: {
             if (status === Image.Error) {

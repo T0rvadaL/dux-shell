@@ -612,6 +612,7 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
         return results
 
     card_conditions = []
+    hidden = []
 
     for component in SEARCHABLE_COMPONENTS + sorted(wrappers):
         defaults = wrappers.get(component, {})
@@ -621,6 +622,10 @@ def find_settings_components(content, filename, wrappers, tab_meta, hub_meta):
             if not block:
                 continue
             block_end = content.index(block, match.start()) + len(block)
+            if own_visible(content, match.start(), own_scope(block)) == "false" or any(start < match.start() < end for start, end in hidden):
+                if component == "SettingsCard":
+                    hidden.append((match.start(), block_end))
+                continue
 
             setting_key = extract_property(own_scope(block), "settingKey") or defaults.get("settingKey")
             if setting_key:

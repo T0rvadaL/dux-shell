@@ -181,6 +181,10 @@ Variants {
             onSettingsWallpaperFillModeChanged: regenerate()
             onSettingsWallpaperBackgroundColorChanged: invalidate()
 
+            readonly property string scheduledPart: JSON.stringify(WallpaperScheduleService.part(modelData.name, displaySource))
+
+            onScheduledPartChanged: Qt.callLater(regenerate)
+
             Connections {
                 target: SessionData
                 function onIsLightModeChanged() {

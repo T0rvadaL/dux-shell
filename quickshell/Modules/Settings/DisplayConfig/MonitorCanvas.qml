@@ -24,7 +24,7 @@ Rectangle {
                 return false;
             if (CompositorService.isNiri && (DisplayConfigState.getNiriSetting(od, k, "disabled", false) || DisplayConfigState.isNiriOutputLeased(od, k)))
                 return false;
-            return true;
+            return od.enabled !== false;
         });
     }
 
@@ -59,6 +59,8 @@ Rectangle {
             height: maxY - minY
         };
     }
+
+    signal linkRequested(var spot)
 
     width: parent.width
     height: 280
@@ -99,6 +101,64 @@ Rectangle {
                     }
                     if (root.draggingOutput === outputName)
                         root.draggingOutput = "";
+                }
+            }
+        }
+
+        Repeater {
+            model: root.draggingOutput === "" ? DisplayConfigState.linkSpots() : []
+
+            delegate: Item {
+                id: spot
+                required property var modelData
+                readonly property bool linked: modelData.key in DisplayConfigState.gapsMm
+                x: modelData.x * canvas.scaleFactor + canvas.offset.x
+                y: modelData.y * canvas.scaleFactor + canvas.offset.y
+                z: 150
+
+                Rectangle {
+                    visible: spot.linked
+                    anchors.centerIn: parent
+                    width: 2 * Theme.outlineWidthFocused
+                    height: Math.max(0, (spot.modelData.bottom - spot.modelData.top) * canvas.scaleFactor - 2 * Theme.cornerRadius)
+                    radius: width / 2
+                    color: Theme.primary
+                }
+
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: button.width + 2 * Theme.spacingXS
+                    height: width
+                    radius: width / 2
+                    color: root.color
+                }
+
+                DActionButton {
+                    id: button
+                    anchors.centerIn: parent
+                    buttonSize: Theme.iconSizeSmall + Theme.spacingS
+                    iconColor: spot.linked ? Theme.onPrimary : Theme.surfaceVariantText
+                    backgroundColor: spot.linked ? Theme.primary : SettingsMetrics.controlColor
+                    tooltipText: spot.linked ? I18n.tr("Compatible wallpapers span %1 and %2. Click to adjust, right-click to unlink").arg(spot.modelData.left).arg(spot.modelData.right) : I18n.tr("Span compatible wallpapers across %1 and %2").arg(spot.modelData.left).arg(spot.modelData.right)
+                    onClicked: root.linkRequested(spot.modelData)
+
+                    DIcon {
+                        anchors.centerIn: parent
+                        anchors.alignWhenCentered: false
+                        anchors.verticalCenterOffset: emCenterShift()
+                        smoothTransform: true
+                        name: spot.linked ? "link" : "link_off"
+                        size: Theme.iconSizeSmall
+                        color: button.iconColor
+                    }
+
+                    TapHandler {
+                        acceptedButtons: Qt.RightButton
+                        onTapped: {
+                            if (spot.linked)
+                                DisplayConfigState.setGap(spot.modelData.key, null);
+                        }
+                    }
                 }
             }
         }

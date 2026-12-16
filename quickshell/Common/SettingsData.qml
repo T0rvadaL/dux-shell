@@ -400,6 +400,8 @@ Singleton {
     property real focusRingWidth: Spec.SPEC.focusRingWidth.def
     property string focusRingColor: Spec.SPEC.focusRingColor.def
     property string wallpaperFillMode: Spec.SPEC.wallpaperFillMode.def
+    property var wallpaperSchedule: Spec.SPEC.wallpaperSchedule.def
+    property string wallpaperScheduleFolder: Spec.SPEC.wallpaperScheduleFolder.def
     property bool blurredWallpaperLayer: Spec.SPEC.blurredWallpaperLayer.def
     property bool blurWallpaperOnOverview: Spec.SPEC.blurWallpaperOnOverview.def
     property bool pauseVideoWallpaperOnBattery: Spec.SPEC.pauseVideoWallpaperOnBattery.def

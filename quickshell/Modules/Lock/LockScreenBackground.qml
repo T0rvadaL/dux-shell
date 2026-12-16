@@ -101,8 +101,9 @@ Item {
         Image {
             readonly property bool ready: status === Image.Ready || status === Image.Error
             source: wallpaperBackground.wallpaperSource
-            sourceSize: wallpaperBackground.decodeSize
-            fillMode: Theme.getFillMode(wallpaperBackground.fillModeName)
+            sourceSize: WallpaperScheduleService.sourceSize(root.screenName, source, wallpaperBackground.decodeSize)
+            sourceClipRect: WallpaperScheduleService.sourceClipRect(root.screenName, source, wallpaperBackground.decodeSize)
+            fillMode: WallpaperScheduleService.fillMode(root.screenName, source, Theme.getFillMode(wallpaperBackground.fillModeName))
             smooth: true
             cache: true
             asynchronous: root.asynchronous

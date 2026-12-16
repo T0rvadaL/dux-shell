@@ -16,6 +16,48 @@ Item {
 
     property var parentModal: null
     property string pendingICCOutput: ""
+    property var alignment: null
+    property bool aligning: false
+
+    function openAlignment(spot) {
+        const alignment = DisplayConfigState.alignment(spot.left, spot.right);
+        const monitors = [alignment.left, alignment.right];
+        const unsized = monitors.filter(m => !m.mmW).map(m => m.name);
+        if (unsized.length > 0) {
+            ToastService.showError(I18n.tr("Can't line up monitors"), I18n.tr("%1 doesn't report its size.").arg(unsized.join(", ")));
+            return;
+        }
+        const reshaped = monitors.filter(m => {
+            const changes = DisplayConfigState.pendingChanges[m.name] ?? {};
+            return changes.mode !== undefined || changes.transform !== undefined;
+        });
+        if (reshaped.length > 0) {
+            ToastService.showError(I18n.tr("Can't line up monitors"), I18n.tr("Apply the changes to %1 first.").arg(reshaped.map(m => m.name).join(", ")));
+            return;
+        }
+        root.alignment = alignment;
+        root.aligning = true;
+    }
+
+    Loader {
+        active: root.aligning
+        sourceComponent: MonitorAlignmentOverlay {
+            alignment: root.alignment
+            startGap: DisplayConfigState.gapsMm[root.alignment.key] ?? DisplayConfigState.unlinkedGapsMm[root.alignment.key] ?? 0
+            linked: root.alignment.key in DisplayConfigState.gapsMm
+            onSaved: (lower, gap) => {
+                if (DisplayConfigState.applyAlignment(root.alignment, lower, gap))
+                    root.aligning = false;
+                else
+                    problem = I18n.tr("A monitor would overlap another one.");
+            }
+            onUnlinked: {
+                DisplayConfigState.setGap(root.alignment.key, null);
+                root.aligning = false;
+            }
+            onCancelled: root.aligning = false
+        }
+    }
 
     property string selectedProfileId: {
         const id = SessionData.activeDisplayProfile[CompositorService.compositor] || "";
@@ -347,6 +389,7 @@ Item {
             MonitorCanvas {
                 id: monitorCanvas
                 width: parent.width
+                onLinkRequested: spot => root.openAlignment(spot)
             }
 
             SettingsRow {

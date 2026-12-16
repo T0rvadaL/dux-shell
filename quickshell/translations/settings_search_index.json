@@ -12983,34 +12983,6 @@
     "icon": "monitor"
   },
   {
-    "section": "displayProfileAutoSelect",
-    "label": "Auto",
-    "tabIndex": 24,
-    "category": "Configuration",
-    "keywords": [
-      "applies",
-      "auto",
-      "config",
-      "configuration",
-      "configure",
-      "connected",
-      "displays",
-      "matches",
-      "monitor",
-      "monitors",
-      "output",
-      "outputs",
-      "profile",
-      "resolution",
-      "saved",
-      "screen",
-      "screens",
-      "setup"
-    ],
-    "parentLabel": "Displays",
-    "description": "Applies the saved profile that matches the connected displays"
-  },
-  {
     "section": "displayNiriCenterColumn",
     "label": "Center single column",
     "tabIndex": 24,
@@ -13207,55 +13179,6 @@
     "conditionKey": "isHyprland"
   },
   {
-    "section": "displayNameMode",
-    "label": "Name format",
-    "tabIndex": 24,
-    "category": "Configuration",
-    "keywords": [
-      "config",
-      "configuration",
-      "configure",
-      "displays",
-      "format",
-      "monitor",
-      "monitors",
-      "name",
-      "output",
-      "outputs",
-      "resolution",
-      "screen",
-      "screens",
-      "setup"
-    ],
-    "parentLabel": "Displays",
-    "conditionKey": "isMango"
-  },
-  {
-    "section": "displayProfileList",
-    "label": "Profiles",
-    "tabIndex": 24,
-    "category": "Configuration",
-    "keywords": [
-      "config",
-      "configuration",
-      "configure",
-      "connected",
-      "displays",
-      "monitor",
-      "monitors",
-      "output",
-      "outputs",
-      "profiles",
-      "resolution",
-      "screen",
-      "screens",
-      "setup"
-    ],
-    "parentLabel": "Displays",
-    "icon": "tune",
-    "description": "Connected"
-  },
-  {
     "section": "displayOutputMode",
     "label": "Resolution & refresh",
     "tabIndex": 24,
@@ -13298,35 +13221,6 @@
       "setup"
     ],
     "parentLabel": "Displays"
-  },
-  {
-    "section": "displaySnapToEdge",
-    "label": "Snap",
-    "tabIndex": 24,
-    "category": "Configuration",
-    "keywords": [
-      "config",
-      "configuration",
-      "configure",
-      "displays",
-      "dragged",
-      "edges",
-      "line",
-      "monitor",
-      "monitors",
-      "neighboring",
-      "output",
-      "outputs",
-      "overlapping",
-      "resolution",
-      "screen",
-      "screens",
-      "setup",
-      "snap",
-      "without"
-    ],
-    "parentLabel": "Displays",
-    "description": "Dragged displays line up with neighboring edges without overlapping"
   },
   {
     "section": "displayOutputTransform",

@@ -260,6 +260,7 @@ Singleton {
     property var wallpaperFolders: []
     property var wallpaperFolderSelection: []
     property bool wallpaperHideMismatched: false
+    property var wallpaperScheduleState: ({})
     property var monitorCyclingSettings: ({})
 
     property bool nightModeEnabled: false

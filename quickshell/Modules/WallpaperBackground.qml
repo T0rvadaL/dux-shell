@@ -318,6 +318,10 @@ Variants {
             onSessionMonitorWallpaperFillModesChanged: regenerate()
             onSessionPerMonitorWallpaperChanged: regenerate()
 
+            readonly property string scheduledPart: JSON.stringify(WallpaperScheduleService.part(modelData.name, root.currentSource))
+
+            onScheduledPartChanged: Qt.callLater(regenerate)
+
             // Theme changes repaint DBackdrop but nothing else wakes the render loop
             readonly property color themePrimary: Theme.primary
             readonly property color themeBackground: Theme.background
@@ -843,8 +847,9 @@ Variants {
                 smooth: true
                 cache: true
 
-                sourceSize: Qt.size(root.textureWidth, root.textureHeight)
-                fillMode: Theme.getFillMode(SessionData.getMonitorWallpaperFillMode(modelData.name))
+                sourceSize: WallpaperScheduleService.sourceSize(modelData.name, source, Qt.size(root.textureWidth, root.textureHeight))
+                sourceClipRect: WallpaperScheduleService.sourceClipRect(modelData.name, source, Qt.size(root.textureWidth, root.textureHeight))
+                fillMode: WallpaperScheduleService.fillMode(modelData.name, source, Theme.getFillMode(SessionData.getMonitorWallpaperFillMode(modelData.name)))
 
                 onStatusChanged: {
                     if (status === Image.Error) {
@@ -877,8 +882,9 @@ Variants {
                 smooth: true
                 cache: true
 
-                sourceSize: Qt.size(root.textureWidth, root.textureHeight)
-                fillMode: Theme.getFillMode(SessionData.getMonitorWallpaperFillMode(modelData.name))
+                sourceSize: WallpaperScheduleService.sourceSize(modelData.name, source, Qt.size(root.textureWidth, root.textureHeight))
+                sourceClipRect: WallpaperScheduleService.sourceClipRect(modelData.name, source, Qt.size(root.textureWidth, root.textureHeight))
+                fillMode: WallpaperScheduleService.fillMode(modelData.name, source, Theme.getFillMode(SessionData.getMonitorWallpaperFillMode(modelData.name)))
 
                 onStatusChanged: {
                     if (status === Image.Error) {

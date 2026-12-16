@@ -110,6 +110,9 @@ var LOCAL_SPEC = {
     wallpaperHideMismatched: {
         def: false
     },
+    wallpaperScheduleState: {
+        def: {}
+    },
     monitorCyclingSettings: {
         def: {}
     },
