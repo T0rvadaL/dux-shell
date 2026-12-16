@@ -87,9 +87,12 @@
       "palette",
       "picture",
       "preview",
+      "profiles",
       "screen",
+      "settings",
       "tint",
-      "wallpaper"
+      "wallpaper",
+      "wallpapers"
     ],
     "page": "personalization"
   },
@@ -488,36 +491,6 @@
     "page": "theme_surfaces"
   },
   {
-    "section": "themeNav",
-    "label": "Colors",
-    "tabIndex": -1,
-    "category": "Appearance",
-    "keywords": [
-      "appearance",
-      "auto",
-      "background",
-      "bg",
-      "color",
-      "colors",
-      "colour",
-      "colours",
-      "custom",
-      "desktop",
-      "dynamic",
-      "hue",
-      "image",
-      "matugen",
-      "palette",
-      "picture",
-      "registry",
-      "seed",
-      "theme",
-      "tint",
-      "wallpaper"
-    ],
-    "page": "personalization"
-  },
-  {
     "section": "notificationCompactMode",
     "label": "Compact",
     "tabIndex": -1,
@@ -537,39 +510,6 @@
       "toast"
     ],
     "page": "notifications"
-  },
-  {
-    "section": "floatingWindowTitleBars",
-    "label": "Compositor title bars",
-    "tabIndex": -1,
-    "category": "Interface style",
-    "keywords": [
-      "applies",
-      "bar",
-      "bars",
-      "compositor",
-      "controls",
-      "csd",
-      "decoration",
-      "floating",
-      "header",
-      "interface",
-      "kwin",
-      "once",
-      "panel",
-      "reopened",
-      "settings",
-      "ssd",
-      "statusbar",
-      "style",
-      "taskbar",
-      "title",
-      "topbar",
-      "window",
-      "windows"
-    ],
-    "page": "theme_surfaces",
-    "description": "Applies to all DMS windows once reopened"
   },
   {
     "section": "containerSaturation",
@@ -750,36 +690,6 @@
       "toast"
     ],
     "page": "notifications"
-  },
-  {
-    "section": "cursorThemeNav",
-    "label": "Cursor theme",
-    "tabIndex": -1,
-    "category": "Appearance",
-    "keywords": [
-      "appearance",
-      "background",
-      "bg",
-      "colors",
-      "colour",
-      "colours",
-      "cursor",
-      "desktop",
-      "hue",
-      "image",
-      "look",
-      "mouse",
-      "palette",
-      "picture",
-      "pointer",
-      "size",
-      "style",
-      "theme",
-      "tint",
-      "wallpaper"
-    ],
-    "page": "personalization",
-    "conditionKey": "cursorCapable"
   },
   {
     "section": "colorMode",
@@ -1083,35 +993,6 @@
     "page": "notifications"
   },
   {
-    "section": "fontsNav",
-    "label": "Fonts",
-    "tabIndex": -1,
-    "category": "Appearance",
-    "keywords": [
-      "appearance",
-      "background",
-      "bg",
-      "colors",
-      "colour",
-      "colours",
-      "desktop",
-      "family",
-      "font",
-      "fonts",
-      "hue",
-      "image",
-      "palette",
-      "picture",
-      "scale",
-      "size",
-      "text",
-      "tint",
-      "typography",
-      "wallpaper"
-    ],
-    "page": "personalization"
-  },
-  {
     "section": "blurForegroundLayers",
     "label": "Foreground layers",
     "tabIndex": -1,
@@ -1298,35 +1179,6 @@
       "tile"
     ],
     "page": "theme_surfaces"
-  },
-  {
-    "section": "iconThemeNav",
-    "label": "Icon theme",
-    "tabIndex": -1,
-    "category": "Appearance",
-    "keywords": [
-      "appearance",
-      "background",
-      "bg",
-      "colors",
-      "colour",
-      "colours",
-      "desktop",
-      "dux",
-      "folders",
-      "hue",
-      "icon",
-      "icons",
-      "image",
-      "look",
-      "palette",
-      "picture",
-      "style",
-      "theme",
-      "tint",
-      "wallpaper"
-    ],
-    "page": "personalization"
   },
   {
     "section": "notificationIgnoreAppTimeout",
@@ -1526,13 +1378,10 @@
       "petal",
       "picture",
       "preset",
-      "profiles",
       "restore",
-      "settings",
       "shape",
       "tint",
-      "wallpaper",
-      "wallpapers"
+      "wallpaper"
     ],
     "page": "personalization"
   },
@@ -2252,7 +2101,7 @@
   },
   {
     "section": "settingsWindow",
-    "label": "Settings window",
+    "label": "Settings",
     "tabIndex": -1,
     "category": "Interface style",
     "keywords": [
@@ -2308,15 +2157,13 @@
       "picture",
       "settings",
       "sidebar",
-      "sits",
       "surface",
       "tint",
       "tone",
       "wallpaper",
       "window"
     ],
-    "page": "personalization",
-    "description": "Sidebar sits on its own surface"
+    "page": "personalization"
   },
   {
     "section": "_hub_sound_media",
@@ -2669,6 +2516,41 @@
     "page": "notifications"
   },
   {
+    "section": "floatingWindowTitleBars",
+    "label": "Title bars",
+    "tabIndex": -1,
+    "category": "Interface style",
+    "keywords": [
+      "bar",
+      "bars",
+      "compositor",
+      "controls",
+      "csd",
+      "decorate",
+      "decoration",
+      "floating",
+      "header",
+      "interface",
+      "kwin",
+      "lets",
+      "open",
+      "panel",
+      "reopened",
+      "settings",
+      "ssd",
+      "statusbar",
+      "style",
+      "taskbar",
+      "title",
+      "topbar",
+      "update",
+      "window",
+      "windows"
+    ],
+    "page": "theme_surfaces",
+    "description": "Off lets the compositor decorate DMS windows. Open windows update when reopened."
+  },
+  {
     "section": "tooltipSurfaceColor",
     "label": "Tooltip",
     "tabIndex": -1,
@@ -2847,7 +2729,7 @@
       "font",
       "fonts",
       "hue",
-      "icon",
+      "icons",
       "image",
       "injected",
       "look",
@@ -2858,7 +2740,6 @@
       "picture",
       "profile",
       "profiles",
-      "settings",
       "style",
       "text",
       "theme",
@@ -2866,7 +2747,8 @@
       "tint",
       "typeface",
       "typography",
-      "wallpaper"
+      "wallpaper",
+      "wallpapers"
     ],
     "icon": "wallpaper",
     "description": "Wallpaper, colors, typography"
@@ -18297,7 +18179,44 @@
     "parentLabel": "Appearance"
   },
   {
+    "section": "darkSurfaceBlack",
+    "label": "Black",
+    "tabIndex": 51,
+    "category": "Dark mode",
+    "keywords": [
+      "amoled",
+      "appearance",
+      "background",
+      "black",
+      "dark",
+      "dark mode",
+      "mode",
+      "night",
+      "oled",
+      "pure",
+      "surface",
+      "true black"
+    ],
+    "parentLabel": "Appearance"
+  },
+  {
     "section": "themeMode",
+    "label": "Dark mode",
+    "tabIndex": 51,
+    "category": "Dark mode",
+    "keywords": [
+      "appearance",
+      "dark",
+      "dark mode",
+      "light",
+      "mode",
+      "night"
+    ],
+    "parentLabel": "Appearance",
+    "icon": "dark_mode"
+  },
+  {
+    "section": "themeScheduleDarkMode",
     "label": "Dark mode",
     "tabIndex": 51,
     "category": "Dark mode",
@@ -18333,27 +18252,6 @@
     ],
     "parentLabel": "Appearance",
     "icon": "contrast"
-  },
-  {
-    "section": "darkSurfaceBlack",
-    "label": "Pure black",
-    "tabIndex": 51,
-    "category": "Dark mode",
-    "keywords": [
-      "amoled",
-      "appearance",
-      "background",
-      "black",
-      "dark",
-      "dark mode",
-      "mode",
-      "night",
-      "oled",
-      "pure",
-      "surface",
-      "true black"
-    ],
-    "parentLabel": "Appearance"
   },
   {
     "section": "themeSchedule",
@@ -18403,7 +18301,7 @@
   },
   {
     "section": "darkSurfaceStandard",
-    "label": "Standard dark",
+    "label": "Standard",
     "tabIndex": 51,
     "category": "Dark mode",
     "keywords": [
@@ -18416,21 +18314,6 @@
       "night",
       "standard",
       "surface"
-    ],
-    "parentLabel": "Appearance"
-  },
-  {
-    "section": "themeScheduleDarkMode",
-    "label": "Use Dark mode",
-    "tabIndex": 51,
-    "category": "Dark mode",
-    "keywords": [
-      "appearance",
-      "dark",
-      "dark mode",
-      "light",
-      "mode",
-      "night"
     ],
     "parentLabel": "Appearance"
   },
@@ -21474,7 +21357,7 @@
     "section": "wallpaperFolderAdd",
     "label": "Add folder",
     "tabIndex": 71,
-    "category": "Wallpaper settings",
+    "category": "Wallpapers",
     "keywords": [
       "add",
       "appearance",
@@ -21488,8 +21371,7 @@
       "image",
       "library",
       "picture",
-      "settings",
-      "wallpaper"
+      "wallpapers"
     ],
     "parentLabel": "Appearance",
     "icon": "create_new_folder"
@@ -21498,7 +21380,7 @@
     "section": "wallpaperBackgroundColorMode",
     "label": "Background color",
     "tabIndex": 71,
-    "category": "Wallpaper settings",
+    "category": "Wallpapers",
     "keywords": [
       "appearance",
       "background",
@@ -21512,9 +21394,8 @@
       "hue",
       "image",
       "picture",
-      "settings",
       "tint",
-      "wallpaper"
+      "wallpapers"
     ],
     "parentLabel": "Appearance"
   },
@@ -21522,7 +21403,7 @@
     "section": "blurWallpaperOnOverview",
     "label": "Blur on overview",
     "tabIndex": 71,
-    "category": "Wallpaper settings",
+    "category": "Wallpapers",
     "keywords": [
       "appearance",
       "background",
@@ -21533,8 +21414,7 @@
       "niri",
       "overview",
       "picture",
-      "settings",
-      "wallpaper"
+      "wallpapers"
     ],
     "parentLabel": "Appearance",
     "conditionKey": "isNiri"
@@ -21543,7 +21423,7 @@
     "section": "selectedMonitor",
     "label": "Display",
     "tabIndex": 71,
-    "category": "Wallpaper settings",
+    "category": "Wallpapers",
     "keywords": [
       "appearance",
       "background",
@@ -21555,8 +21435,7 @@
       "output",
       "picture",
       "screen",
-      "settings",
-      "wallpaper"
+      "wallpapers"
     ],
     "parentLabel": "Appearance"
   },
@@ -21564,7 +21443,7 @@
     "section": "wallpaperFillMode",
     "label": "Fill mode",
     "tabIndex": 71,
-    "category": "Wallpaper settings",
+    "category": "Wallpapers",
     "keywords": [
       "appearance",
       "background",
@@ -21576,10 +21455,9 @@
       "mode",
       "picture",
       "scale",
-      "settings",
       "stretch",
       "tile",
-      "wallpaper"
+      "wallpapers"
     ],
     "parentLabel": "Appearance"
   },
@@ -21587,7 +21465,7 @@
     "section": "wallpaperFolderList",
     "label": "Folders",
     "tabIndex": 71,
-    "category": "Wallpaper settings",
+    "category": "Wallpapers",
     "keywords": [
       "appearance",
       "background",
@@ -21598,8 +21476,7 @@
       "image",
       "library",
       "picture",
-      "settings",
-      "wallpaper"
+      "wallpapers"
     ],
     "parentLabel": "Appearance"
   },
@@ -21607,7 +21484,7 @@
     "section": "wallpaperHideMismatched",
     "label": "Hide wallpapers that don't fit the display",
     "tabIndex": 71,
-    "category": "Wallpaper settings",
+    "category": "Wallpapers",
     "keywords": [
       "appearance",
       "aspect",
@@ -21626,8 +21503,6 @@
       "ratio",
       "resolution",
       "screen",
-      "settings",
-      "wallpaper",
       "wallpapers"
     ],
     "parentLabel": "Appearance",
@@ -21637,7 +21512,7 @@
     "section": "matugenTargetMonitor",
     "label": "Matugen source display",
     "tabIndex": 71,
-    "category": "Wallpaper settings",
+    "category": "Wallpapers",
     "keywords": [
       "appearance",
       "background",
@@ -21659,7 +21534,6 @@
       "palette",
       "picture",
       "screen",
-      "settings",
       "source",
       "style",
       "target",
@@ -21667,7 +21541,8 @@
       "theming",
       "tint",
       "wallpaper",
-      "wallpaper colors"
+      "wallpaper colors",
+      "wallpapers"
     ],
     "parentLabel": "Appearance",
     "description": "Theme colors come from this display's wallpaper"
@@ -21676,7 +21551,7 @@
     "section": "pauseVideoWallpaperOnBattery",
     "label": "Pause video wallpaper on battery",
     "tabIndex": 71,
-    "category": "Wallpaper settings",
+    "category": "Wallpapers",
     "keywords": [
       "animated",
       "appearance",
@@ -21690,9 +21565,9 @@
       "pause",
       "picture",
       "power",
-      "settings",
       "video",
-      "wallpaper"
+      "wallpaper",
+      "wallpapers"
     ],
     "parentLabel": "Appearance"
   },
@@ -21700,7 +21575,7 @@
     "section": "perModeWallpaper",
     "label": "Separate light and dark",
     "tabIndex": 71,
-    "category": "Wallpaper settings",
+    "category": "Wallpapers",
     "keywords": [
       "appearance",
       "background",
@@ -21716,9 +21591,8 @@
       "per-mode",
       "picture",
       "separate",
-      "settings",
       "theme",
-      "wallpaper"
+      "wallpapers"
     ],
     "parentLabel": "Appearance"
   },
@@ -21726,7 +21600,7 @@
     "section": "perMonitorWallpaper",
     "label": "Separate per display",
     "tabIndex": 71,
-    "category": "Wallpaper settings",
+    "category": "Wallpapers",
     "keywords": [
       "appearance",
       "background",
@@ -21742,8 +21616,7 @@
       "picture",
       "screen",
       "separate",
-      "settings",
-      "wallpaper"
+      "wallpapers"
     ],
     "parentLabel": "Appearance"
   },
@@ -21751,7 +21624,7 @@
     "section": "wallpaperTransition",
     "label": "Transition",
     "tabIndex": 71,
-    "category": "Wallpaper settings",
+    "category": "Wallpapers",
     "keywords": [
       "animation",
       "appearance",
@@ -21762,9 +21635,8 @@
       "effect",
       "image",
       "picture",
-      "settings",
       "transition",
-      "wallpaper"
+      "wallpapers"
     ],
     "parentLabel": "Appearance"
   },
@@ -21772,7 +21644,7 @@
     "section": "wallpaperTransitionDuration",
     "label": "Transition duration",
     "tabIndex": 71,
-    "category": "Wallpaper settings",
+    "category": "Wallpapers",
     "keywords": [
       "animation",
       "appearance",
@@ -21783,10 +21655,9 @@
       "duration",
       "image",
       "picture",
-      "settings",
       "speed",
       "transition",
-      "wallpaper"
+      "wallpapers"
     ],
     "parentLabel": "Appearance"
   },
@@ -21794,7 +21665,7 @@
     "section": "wallpaperOptions",
     "label": "Wallpaper",
     "tabIndex": 71,
-    "category": "Wallpaper settings",
+    "category": "Wallpapers",
     "keywords": [
       "appearance",
       "background",
@@ -21806,17 +21677,17 @@
       "image",
       "monitor",
       "picture",
-      "settings",
       "transition",
-      "wallpaper"
+      "wallpaper",
+      "wallpapers"
     ],
     "parentLabel": "Appearance"
   },
   {
     "section": "_tab_71",
-    "label": "Wallpaper settings",
+    "label": "Wallpapers",
     "tabIndex": 71,
-    "category": "Wallpaper settings",
+    "category": "Wallpapers",
     "keywords": [
       "appearance",
       "background",
@@ -21825,8 +21696,7 @@
       "folders",
       "image",
       "picture",
-      "settings",
-      "wallpaper"
+      "wallpapers"
     ],
     "icon": "wallpaper",
     "parentLabel": "Appearance",
@@ -23303,24 +23173,21 @@
     "section": "iconColorSource",
     "label": "App color",
     "tabIndex": 94,
-    "category": "Icon theme",
+    "category": "Icons",
     "keywords": [
       "app",
       "appearance",
       "badge",
       "base",
       "color",
-      "colors",
       "colour",
       "common",
       "dux",
       "hue",
       "icon",
-      "look",
+      "icons",
       "plate",
       "source",
-      "style",
-      "theme",
       "tile",
       "tint"
     ],
@@ -23330,13 +23197,12 @@
     "section": "iconAppStyle",
     "label": "App icon style",
     "tabIndex": 94,
-    "category": "Icon theme",
+    "category": "Icons",
     "keywords": [
       "app",
       "appearance",
       "clear",
       "color",
-      "colors",
       "colour",
       "duotone",
       "dux",
@@ -23345,11 +23211,10 @@
       "gray",
       "grey",
       "icon",
-      "look",
+      "icons",
       "mono",
       "monochrome",
       "style",
-      "theme",
       "themed",
       "tint",
       "tinted",
@@ -23361,12 +23226,11 @@
     "section": "iconFileStyle",
     "label": "Files & folders",
     "tabIndex": 94,
-    "category": "Icon theme",
+    "category": "Icons",
     "keywords": [
       "appearance",
       "base",
       "color",
-      "colors",
       "colour",
       "dux",
       "file",
@@ -23374,12 +23238,10 @@
       "folder",
       "folders",
       "icon",
-      "look",
+      "icons",
       "mime",
       "papirus",
       "standard",
-      "style",
-      "theme",
       "tile",
       "type"
     ],
@@ -23389,12 +23251,10 @@
     "section": "iconFinishStrength",
     "label": "Finish strength",
     "tabIndex": 94,
-    "category": "Icon theme",
+    "category": "Icons",
     "keywords": [
       "appearance",
       "clear",
-      "colors",
-      "colour",
       "dux",
       "finish",
       "frost",
@@ -23402,13 +23262,11 @@
       "glass",
       "highlight",
       "icon",
+      "icons",
       "liquid",
-      "look",
       "opacity",
       "shade",
       "strength",
-      "style",
-      "theme",
       "transparency"
     ],
     "parentLabel": "Appearance"
@@ -23417,44 +23275,35 @@
     "section": "iconShape",
     "label": "Icon shape",
     "tabIndex": 94,
-    "category": "Icon theme",
+    "category": "Icons",
     "keywords": [
       "appearance",
       "badge",
       "base",
       "circle",
       "clover",
-      "colors",
-      "colour",
       "cookie",
       "dux",
       "hexagon",
       "icon",
-      "look",
+      "icons",
       "plate",
       "rounded",
       "shape",
       "square",
       "squircle",
-      "style",
-      "theme",
       "tile"
     ],
     "parentLabel": "Appearance"
   },
   {
     "section": "_tab_94",
-    "label": "Icon theme",
+    "label": "Icons",
     "tabIndex": 94,
-    "category": "Icon theme",
+    "category": "Icons",
     "keywords": [
       "appearance",
-      "colors",
-      "colour",
-      "icon",
-      "look",
-      "style",
-      "theme"
+      "icons"
     ],
     "icon": "folder",
     "parentLabel": "Appearance"
@@ -23463,7 +23312,7 @@
     "section": "iconFolderRecolor",
     "label": "Match folder colors to theme",
     "tabIndex": 94,
-    "category": "Icon theme",
+    "category": "Icons",
     "keywords": [
       "appearance",
       "color",
@@ -23474,6 +23323,7 @@
       "folder",
       "hue",
       "icon",
+      "icons",
       "look",
       "match",
       "matugen",
@@ -23489,22 +23339,19 @@
     "section": "iconThemePerMode",
     "label": "Separate light and dark",
     "tabIndex": 94,
-    "category": "Icon theme",
+    "category": "Icons",
     "keywords": [
       "appearance",
-      "colors",
-      "colour",
       "dark",
       "dark mode",
       "day",
       "icon",
+      "icons",
       "light",
       "light mode",
-      "look",
       "mode",
       "night",
       "separate",
-      "style",
       "theme"
     ],
     "parentLabel": "Appearance"
@@ -23513,7 +23360,7 @@
     "section": "iconTheme",
     "label": "Theme",
     "tabIndex": 94,
-    "category": "Icon theme",
+    "category": "Icons",
     "keywords": [
       "appearance",
       "archive",
@@ -23522,6 +23369,7 @@
       "dark",
       "delete",
       "icon",
+      "icons",
       "install",
       "light",
       "look",
@@ -23539,24 +23387,22 @@
     "section": "iconTileColor",
     "label": "Tile color",
     "tabIndex": 94,
-    "category": "Icon theme",
+    "category": "Icons",
     "keywords": [
       "app",
       "appearance",
       "badge",
       "base",
       "color",
-      "colors",
       "colour",
       "dux",
       "edge",
       "hue",
       "icon",
-      "look",
+      "icons",
       "match",
       "plate",
       "ring",
-      "style",
       "theme",
       "tile",
       "tint"
@@ -23567,13 +23413,11 @@
     "section": "iconFinish",
     "label": "Tile finish",
     "tabIndex": 94,
-    "category": "Icon theme",
+    "category": "Icons",
     "keywords": [
       "appearance",
       "badge",
       "base",
-      "colors",
-      "colour",
       "dux",
       "edge",
       "finish",
@@ -23581,15 +23425,13 @@
       "gradient",
       "highlight",
       "icon",
-      "look",
+      "icons",
       "plate",
       "rim",
       "shade",
       "shaded",
       "shading",
       "shine",
-      "style",
-      "theme",
       "tile"
     ],
     "parentLabel": "Appearance"
@@ -23598,21 +23440,18 @@
     "section": "iconTileStyle",
     "label": "Tile style",
     "tabIndex": 94,
-    "category": "Icon theme",
+    "category": "Icons",
     "keywords": [
       "app",
       "appearance",
       "badge",
       "base",
-      "colors",
-      "colour",
       "dux",
       "icon",
-      "look",
+      "icons",
       "muted",
       "plate",
       "style",
-      "theme",
       "tile",
       "tonal",
       "vivid"
@@ -23620,57 +23459,42 @@
     "parentLabel": "Appearance"
   },
   {
+    "section": "_tab_95",
+    "label": "Cursor",
+    "tabIndex": 95,
+    "category": "Cursor",
+    "keywords": [
+      "appearance",
+      "cursor"
+    ],
+    "icon": "mouse",
+    "parentLabel": "Appearance"
+  },
+  {
     "section": "cursorHideAfterInactive",
     "label": "Cursor auto-hide timeout",
     "tabIndex": 95,
-    "category": "Cursor theme",
+    "category": "Cursor",
     "keywords": [
       "appearance",
       "auto",
-      "colors",
-      "colour",
       "cursor",
       "hide",
       "inactive",
-      "look",
-      "style",
-      "theme",
       "timeout"
     ],
     "parentLabel": "Appearance",
     "conditionKey": "cursorCapable"
   },
   {
-    "section": "_tab_95",
-    "label": "Cursor theme",
-    "tabIndex": 95,
-    "category": "Cursor theme",
-    "keywords": [
-      "appearance",
-      "colors",
-      "colour",
-      "cursor",
-      "look",
-      "style",
-      "theme"
-    ],
-    "icon": "mouse",
-    "parentLabel": "Appearance"
-  },
-  {
     "section": "cursorHideOnTouch",
     "label": "Hide cursor on touch",
     "tabIndex": 95,
-    "category": "Cursor theme",
+    "category": "Cursor",
     "keywords": [
       "appearance",
-      "colors",
-      "colour",
       "cursor",
       "hide",
-      "look",
-      "style",
-      "theme",
       "touch"
     ],
     "parentLabel": "Appearance",
@@ -23680,17 +23504,12 @@
     "section": "cursorHideWhenTyping",
     "label": "Hide cursor when typing",
     "tabIndex": 95,
-    "category": "Cursor theme",
+    "category": "Cursor",
     "keywords": [
       "appearance",
-      "colors",
-      "colour",
       "cursor",
       "hide",
       "keyboard",
-      "look",
-      "style",
-      "theme",
       "typing"
     ],
     "parentLabel": "Appearance",
@@ -23700,18 +23519,13 @@
     "section": "cursorSize",
     "label": "Size",
     "tabIndex": 95,
-    "category": "Cursor theme",
+    "category": "Cursor",
     "keywords": [
       "appearance",
-      "colors",
-      "colour",
       "cursor",
-      "look",
       "mouse",
       "pointer",
-      "size",
-      "style",
-      "theme"
+      "size"
     ],
     "parentLabel": "Appearance",
     "conditionKey": "cursorCapable"
@@ -23720,7 +23534,7 @@
     "section": "cursorTheme",
     "label": "Theme",
     "tabIndex": 95,
-    "category": "Cursor theme",
+    "category": "Cursor",
     "keywords": [
       "appearance",
       "archive",
@@ -23745,21 +23559,16 @@
     "section": "cursorWarpOnMonitorChange",
     "label": "Warp on display change",
     "tabIndex": 95,
-    "category": "Cursor theme",
+    "category": "Cursor",
     "keywords": [
       "appearance",
       "change",
-      "colors",
-      "colour",
       "cursor",
       "display",
       "focus",
-      "look",
       "monitor",
       "output",
       "screen",
-      "style",
-      "theme",
       "warp",
       "warp_on_monitor_change"
     ],
@@ -23770,7 +23579,7 @@
     "section": "displayFontFamily",
     "label": "Display family",
     "tabIndex": 96,
-    "category": "Fonts",
+    "category": "Typography",
     "keywords": [
       "appearance",
       "display",
@@ -23783,7 +23592,10 @@
       "screen",
       "serif",
       "stylistic",
-      "title"
+      "text",
+      "title",
+      "typeface",
+      "typography"
     ],
     "parentLabel": "Appearance"
   },
@@ -23791,34 +23603,24 @@
     "section": "fontFamily",
     "label": "Family",
     "tabIndex": 96,
-    "category": "Fonts",
+    "category": "Typography",
     "keywords": [
       "appearance",
       "family",
       "font",
       "fonts",
       "normal",
-      "text"
+      "text",
+      "typeface",
+      "typography"
     ],
-    "parentLabel": "Appearance"
-  },
-  {
-    "section": "_tab_96",
-    "label": "Fonts",
-    "tabIndex": 96,
-    "category": "Fonts",
-    "keywords": [
-      "appearance",
-      "fonts"
-    ],
-    "icon": "text_fields",
     "parentLabel": "Appearance"
   },
   {
     "section": "monoFontFamily",
     "label": "Monospace family",
     "tabIndex": 96,
-    "category": "Fonts",
+    "category": "Typography",
     "keywords": [
       "appearance",
       "code",
@@ -23827,7 +23629,10 @@
       "fonts",
       "monospace",
       "process",
-      "terminal"
+      "terminal",
+      "text",
+      "typeface",
+      "typography"
     ],
     "parentLabel": "Appearance"
   },
@@ -23835,13 +23640,16 @@
     "section": "fontScale",
     "label": "Scale",
     "tabIndex": 96,
-    "category": "Fonts",
+    "category": "Typography",
     "keywords": [
       "appearance",
       "font",
       "fonts",
       "scale",
       "size",
+      "text",
+      "typeface",
+      "typography",
       "zoom"
     ],
     "parentLabel": "Appearance"
@@ -23850,7 +23658,7 @@
     "section": "typography",
     "label": "Typography",
     "tabIndex": 96,
-    "category": "Fonts",
+    "category": "Typography",
     "keywords": [
       "appearance",
       "family",
@@ -23868,13 +23676,16 @@
     "section": "fontWeight",
     "label": "Weight",
     "tabIndex": 96,
-    "category": "Fonts",
+    "category": "Typography",
     "keywords": [
       "appearance",
       "bold",
       "font",
       "fonts",
       "light",
+      "text",
+      "typeface",
+      "typography",
       "weight"
     ],
     "parentLabel": "Appearance"
