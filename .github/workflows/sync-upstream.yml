@@ -1,0 +1,214 @@
+name: Sync upstream
+
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-upstream-release-master
+  cancel-in-progress: false
+
+env:
+  UPSTREAM_URL: https://github.com/duxlabs-dev/dux-shell.git
+
+jobs:
+  test:
+    if: github.repository == 'T0rvadaL/dux-shell' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      tag: ${{ steps.merge.outputs.tag }}
+      release: ${{ steps.merge.outputs.release }}
+      base: ${{ steps.merge.outputs.base }}
+      tree: ${{ steps.merge.outputs.tree }}
+    steps:
+      - name: Check out fork master
+        uses: actions/checkout@v6
+        with:
+          ref: refs/heads/master
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Merge the latest stable release if needed
+        id: merge
+        shell: bash
+        run: |
+          tag=$(curl --fail --silent --show-error --retry 3 \
+            https://api.github.com/repos/duxlabs-dev/dux-shell/releases/latest |
+            jq -er '.tag_name | strings | select(length > 0)')
+          git check-ref-format "refs/tags/$tag"
+          git fetch --no-tags --no-recurse-submodules "$UPSTREAM_URL" \
+            "refs/tags/$tag:refs/release-sync/upstream"
+          release=$(git rev-parse 'refs/release-sync/upstream^{commit}')
+          base=$(git rev-parse HEAD)
+
+          if git merge-base --is-ancestor "$release" "$base"; then
+            echo "master already contains $tag." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          else
+            status=$?
+            if [[ "$status" != 1 ]]; then
+              exit "$status"
+            fi
+          fi
+
+          tree=''
+          if git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            -c submodule.recurse=false merge --no-ff -m "merge upstream release $tag" "$release"; then
+            tree=$(git rev-parse 'HEAD^{tree}')
+          elif [[ -n "$(git ls-files --unmerged)" ]]; then
+            echo "$tag conflicts with master. It needs a pull request." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::error::Could not merge $tag into master."
+            exit 1
+          fi
+
+          {
+            printf 'tag=%s\n' "$tag"
+            printf 'release=%s\n' "$release"
+            printf 'base=%s\n' "$base"
+            printf 'tree=%s\n' "$tree"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Check out the merged submodule revisions
+        if: steps.merge.outputs.tree != ''
+        run: |
+          git submodule sync --recursive
+          git submodule update --init --recursive --checkout
+
+      - name: Install Nix
+        if: steps.merge.outputs.tree != ''
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            extra-substituters = https://nix-cache.duxlabs.dev
+            extra-trusted-public-keys = dux-1:lrBykuzHKu9F6WsCbK83C9/uOrfqUY1kflRZtrUcMF0=
+
+      - name: Test Go and QML in the development shell
+        if: steps.merge.outputs.tree != ''
+        run: |
+          # Keep the clipboard tests' Unix socket paths under the Linux limit.
+          env -u GOROOT nix develop --no-update-lock-file --command bash -ec '
+            TMPDIR=/tmp make -C core test
+            make test-qml
+          '
+
+  # Recreate the merge without running release code in the job that can push.
+  publish:
+    needs: test
+    if: needs.test.outputs.release != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      RELEASE_TAG: ${{ needs.test.outputs.tag }}
+      RELEASE_COMMIT: ${{ needs.test.outputs.release }}
+      TESTED_BASE: ${{ needs.test.outputs.base }}
+      TESTED_TREE: ${{ needs.test.outputs.tree }}
+      PR_BRANCH: sync-upstream/${{ needs.test.outputs.tag }}
+    steps:
+      - name: Find an existing release PR
+        id: pr
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          existing=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
+            -f state=all -f base=master -f head="$GITHUB_REPOSITORY_OWNER:$PR_BRANCH" \
+            --jq '.[0] | select(. != null) | [.state, .html_url] | @tsv')
+          read -r state url <<< "$existing"
+          printf 'url=%s\n' "$url" >> "$GITHUB_OUTPUT"
+          if [[ "$state" == closed ]]; then
+            printf 'Sync paused for %s because its PR is closed. Reopen it if it was closed without merging. %s\n' \
+              "$RELEASE_TAG" "$url" >> "$GITHUB_STEP_SUMMARY"
+          elif [[ -n "$url" ]]; then
+            printf 'Continuing with the existing release PR. %s\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Check out fork master
+        if: steps.pr.outputs.url == ''
+        uses: actions/checkout@v6
+        with:
+          ref: refs/heads/master
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify the release and base commits
+        if: steps.pr.outputs.url == ''
+        shell: bash
+        run: |
+          if [[ "$(git rev-parse HEAD)" != "$TESTED_BASE" ]]; then
+            echo "::error::master moved during testing. The next run will start from the new tip."
+            exit 1
+          fi
+
+          git check-ref-format "refs/tags/$RELEASE_TAG"
+          git fetch --no-tags --no-recurse-submodules "$UPSTREAM_URL" \
+            "refs/tags/$RELEASE_TAG:refs/release-sync/upstream"
+          release=$(git rev-parse 'refs/release-sync/upstream^{commit}')
+          if [[ "$release" != "$RELEASE_COMMIT" ]]; then
+            echo "::error::The upstream tag moved during testing."
+            exit 1
+          fi
+
+      - name: Recreate the tested merge
+        if: steps.pr.outputs.url == '' && env.TESTED_TREE != ''
+        shell: bash
+        run: |
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            -c submodule.recurse=false merge --no-ff -m "merge upstream release $RELEASE_TAG" "$RELEASE_COMMIT"
+          if [[ "$(git rev-parse 'HEAD^{tree}')" != "$TESTED_TREE" ]]; then
+            echo "::error::The resulting merge differs from the tested tree."
+            exit 1
+          fi
+
+      - name: Push the tested merge
+        if: steps.pr.outputs.url == '' && env.TESTED_TREE != ''
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_SYNC_TOKEN || github.token }}
+        run: |
+          git merge-base --is-ancestor "$TESTED_BASE" HEAD
+          gh auth setup-git --hostname github.com
+          git -c push.recurseSubmodules=no push \
+            --force-with-lease="refs/heads/master:$TESTED_BASE" origin HEAD:refs/heads/master
+
+      - name: Open a draft PR for the conflicted release
+        if: steps.pr.outputs.url == '' && env.TESTED_TREE == ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_SYNC_TOKEN || github.token }}
+        run: |
+          gh auth setup-git --hostname github.com
+          ref="refs/heads/$PR_BRANCH"
+          existing_ref=$(git ls-remote --branches origin "$ref")
+          if [[ -n "$existing_ref" ]]; then
+            git fetch --no-tags --no-recurse-submodules origin "$ref"
+            if ! git merge-base --is-ancestor "$RELEASE_COMMIT" FETCH_HEAD; then
+              echo "::error::The existing branch $PR_BRANCH does not contain $RELEASE_TAG."
+              exit 1
+            fi
+          else
+            git -c push.recurseSubmodules=no push \
+              --force-with-lease="$ref:" origin "$RELEASE_COMMIT:$ref"
+          fi
+
+          url=$(gh pr create --repo "$GITHUB_REPOSITORY" --draft \
+            --base master --head "$PR_BRANCH" --title "Merge upstream $RELEASE_TAG" --body-file - <<'BODY'
+          The upstream stable release has merge conflicts with this fork's master branch.
+
+          Merge master into this PR branch to resolve the conflicts. You can use **Fix with Copilot** or comment `@copilot resolve the merge conflicts on this PR`.
+
+          Once the conflicts are resolved, mark the draft **Ready for review**. Approve any waiting Actions runs and review the checks before merging.
+
+          Use **Create a merge commit** when merging this PR so the upstream release stays in master's history.
+          BODY
+          )
+          printf 'Draft release PR: %s\n' "$url" >> "$GITHUB_STEP_SUMMARY"
