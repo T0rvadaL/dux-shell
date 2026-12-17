@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"runtime/debug"
 	"slices"
 	"sync"
@@ -90,7 +91,7 @@ var sysUpdateManager *sysupdate.Manager
 var notifyActionsManager *notifyactions.Manager
 var wellbeingManager *wellbeing.Manager
 var globalShortcutsManager *globalshortcuts.Manager
-var globalShortcutsProvider *globalshortcuts.GnomeProvider
+var globalShortcutsProvider interface{ Close() }
 var geoClientInstance geolocation.Client
 
 const dbusClientID = "dms-dbus-client"
@@ -181,7 +182,7 @@ func InitializeWaylandManager() error {
 	}
 
 	config := wayland.LoadConfig()
-	manager, err := wayland.NewManager(wlContext.Display(), config)
+	manager, err := wayland.NewManager(wlContext, config)
 	if err != nil {
 		log.Errorf("Failed to initialize wayland manager: %v", err)
 		return err
@@ -394,7 +395,7 @@ func InitializeWlrOutputManager() error {
 		wlContext = ctx
 	}
 
-	manager, err := wlroutput.NewManager(wlContext.Display())
+	manager, err := wlroutput.NewManager(wlContext)
 	if err != nil {
 		log.Debug("Failed to initialize wlroutput manager: %v", err)
 		return err
@@ -536,7 +537,7 @@ func InitializeGlobalShortcutsManager() error {
 	if err != nil {
 		return err
 	}
-	provider, err := globalshortcuts.StartGnomeProvider(manager)
+	provider, err := startGlobalShortcutsProvider(manager)
 	if err != nil {
 		manager.Close()
 		return err
@@ -545,6 +546,17 @@ func InitializeGlobalShortcutsManager() error {
 	globalShortcutsProvider = provider
 	log.Info("Global shortcuts manager initialized")
 	return nil
+}
+
+func startGlobalShortcutsProvider(manager *globalshortcuts.Manager) (interface{ Close() }, error) {
+	gnome, err := globalshortcuts.StartGnomeProvider(manager)
+	switch {
+	case err == nil:
+		return gnome, nil
+	case !errors.Is(err, globalshortcuts.ErrNoGrabSupport) || os.Getenv("HYPRLAND_INSTANCE_SIGNATURE") == "":
+		return nil, err
+	}
+	return globalshortcuts.StartHyprlandProvider(manager)
 }
 
 func InitializeSysUpdateManager() error {
@@ -1047,6 +1059,9 @@ func subscribeCups(wg *sync.WaitGroup, events chan<- ServiceEvent, stop <-chan s
 }
 
 func cleanupManagers() {
+	if wlContext != nil {
+		wlContext.Stop()
+	}
 	if networkManager != nil {
 		networkManager.Close()
 	}
@@ -1638,10 +1653,6 @@ func (s *Server) Serve(printDocs bool) error {
 			log.Warnf("Clipboard manager unavailable: %v", err)
 		} else {
 			notifyCapabilityChange()
-		}
-		if wlContext != nil {
-			wlContext.Start()
-			log.Info("Wayland event dispatcher started")
 		}
 	}()
 
