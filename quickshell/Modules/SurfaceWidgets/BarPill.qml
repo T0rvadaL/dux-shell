@@ -84,8 +84,8 @@ Item {
     readonly property bool trailingJoined: segmentRole === "middle" || segmentRole === "first"
     readonly property bool startJoined: isVerticalOrientation || !mirrored ? leadingJoined : trailingJoined
     readonly property bool endJoined: isVerticalOrientation || !mirrored ? trailingJoined : leadingJoined
-    readonly property real outerRadius: noBackground ? 0 : BarMetrics.pillRadius(widgetThickness, BarMetrics.widgetStyle(barConfig))
-    readonly property real innerRadius: noBackground ? 0 : BarMetrics.segmentInnerRadius
+    readonly property real outerRadius: BarMetrics.pillRadius(widgetThickness, BarMetrics.widgetStyle(barConfig))
+    readonly property real innerRadius: BarMetrics.segmentInnerRadius
     property var pressSource: null
     readonly property bool pressed: mouseArea.pressed || (pressSource?.pressed ?? false)
     property real pressProgress: pressed && enableBackgroundHover ? 1 : 0
@@ -154,8 +154,6 @@ Item {
     }
 
     function cornerRadius(joined, progress = pressProgress) {
-        if (noBackground)
-            return 0;
         return BarMetrics.cornerRadius(widgetThickness, BarMetrics.widgetStyle(barConfig), joined, progress);
     }
 
